@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mammas matsedel</title>
+<meta name="claude:search" content="Swedish meal planner for two weeks of lunches and dinners with two choices per meal, calories per ingredient, recipe links, a weekly shopping list with estimated cost at ICA Maxi Nacka and a running calorie calculator. White page with a blue and red woven kitchen towel pattern. Also called matsedel, veckomeny or inköpslista.">
+<meta name="theme-color" content="#23408f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon.svg">
+<link rel="apple-touch-icon" href="ikon.png">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="login" hidden>
+  <form id="loginform">
+    <h1>Mammas matsedel</h1>
+    <label for="namn">Användarnamn</label>
+    <input id="namn" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label for="losen">Lösenord</label>
+    <input id="losen" name="password" type="password" autocomplete="current-password" required>
+    <label class="visa"><input id="visa" type="checkbox"> Visa lösenord</label>
+    <p id="fel" role="alert"></p>
+    <button class="stor">Logga in</button>
+  </form>
+</main>
+<div id="app" hidden>
+  <header>
+    <nav aria-label="Sidor">
+      <a href="#matsedel">Matsedel</a>
+      <a href="#inkop">Inköp</a>
+      <a href="#kalorier">Kalorier</a>
+    </nav>
+  </header>
+  <main id="vy"></main>
+  <footer><button id="ut" class="lank">Logga ut</button></footer>
+</div>
+<dialog id="ruta" aria-labelledby="rutnamn"></dialog>
+<script src="data/data.js"></script>
+<script src="planera.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+name: Matplan
+on:
+  schedule:
+    - cron: '17 4 * * 4' # torsdagar, hämtar bara när en ny period behövs
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: matplan
+jobs:
+  sida:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Nya recept och ny plan
+        if: github.event_name != 'push'
+        run: node scripts/hamta.mjs
+      - name: Bygg
+        run: node scripts/bygg.mjs
+      - name: Spara
+        run: |
+          git config user.name matplan
+          git config user.email matplan@users.noreply.github.com
+          git add data
+          git diff --cached --quiet || (git commit -m "Uppdatera matplan" && git push)
+      - name: Är Pages på?
+        id: finns
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "ja=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Välj GitHub Actions under Settings > Pages och kör jobbet igen."; fi
+      - name: Samla sidan
+        run: |
+          mkdir _site
+          cp -r index.html planera.js app.js stil.css ikon.svg ikon.png manifest.json sw.js data _site/
+      - if: steps.finns.outputs.ja
+        uses: actions/upload-pages-artifact@v5
+      - id: pages
+        if: steps.finns.outputs.ja
+        uses: actions/deploy-pages@v5
