@@ -5,7 +5,7 @@
    {
     "lunch": [
      "kikartspasta-tomatsas-med-vitloksrostad-aubergine-och-mozzar",
-     "lax-med-zucchinipasta-och-broccolipesto"
+     "fiskburgare-med-citron-fetaost-och-rodlok"
     ],
     "middag": [
      "fetaostlax",
@@ -19,7 +19,7 @@
     ],
     "middag": [
      "kycklinggryta-med-saffran",
-     "vitlokskryddad-flaskkarre-med-ratatouille"
+     "timjankotlett-med-rodbetsrora"
     ]
    },
    {
@@ -28,7 +28,7 @@
      "kikartssoppa-3-2"
     ],
     "middag": [
-     "soppa-med-frikadeller-sma-kottfarsbullar",
+     "pasta-med-notfarsragu-och-vitloksstekt-aubergine",
      "laxfile-med-chimichurridressad-potatis"
     ]
    },
@@ -68,14 +68,14 @@
      "gronartsoppa-med-ingefara-och-frikadeller"
     ],
     "middag": [
-     "purjolokslax-2",
+     "pasta-med-rakor-citron-och-tomat",
      "kycklingpasta-med-citron-och-fetaost"
     ]
    },
    {
     "lunch": [
      "lax_och_lime_pasta",
-     "vintersallad-med-matvete-och-apelsin"
+     "aggnudlar-i-spicy-misobuljong"
     ],
     "middag": [
      "bontacos-med-avokadokram",
@@ -85,7 +85,7 @@
    {
     "lunch": [
      "rissallad-med-bonor-och-koriander",
-     "rokig-tacos-med-kyckling"
+     "kycklingsallad-med-paron-chevre-och-crema-di-balsamico"
     ],
     "middag": [
      "italienska-kotletter",
@@ -104,7 +104,7 @@
    },
    {
     "lunch": [
-     "taco_wraps",
+     "lovbiff-med-riven-pepparrot",
      "riswok-med-agg-och-cashewstrossel"
     ],
     "middag": [
@@ -119,7 +119,7 @@
     ],
     "middag": [
      "fisktagine-med-grona-oliver-fran-marocko",
-     "ortkryddad-kassler-med-majssallad"
+     "hoisinkarre-med-smashad-gurksallad"
     ]
    },
    {
@@ -154,16 +154,16 @@
     ],
     "middag": [
      "lax-i-ugn-med-fetaost-och-soltorkade-tomater",
-     "bang-bang-sallad"
+     "quinoa-med-anisdoftande-ragu-pa-svamp-och-linser"
     ]
    },
    {
     "lunch": [
-     "broccoligratang-med-stekt-kyckling-och-sallad",
+     "hoisinkyckling-med-pak-choi-och-ingefara",
      "grekisk-potatissallad"
     ],
     "middag": [
-     "teriyakikyckling-med-broccoli-och-sotpotatis",
+     "citronrostad-potatis-med-rosmarin-och-kyckling",
      "helstekt-flaskfile-med-caesarsallad"
     ]
    },
@@ -174,7 +174,7 @@
     ],
     "middag": [
      "helt-vanliga-tacos",
-     "lax-i-ugn-med-paprika-och-oregano-med-shirataki-nudlar"
+     "thai_laxfile"
     ]
    },
    {
@@ -193,18 +193,18 @@
      "asiatisk-tofuwok-med-risnudlar"
     ],
     "middag": [
-     "ostpaj_skinka",
+     "flaskfile-med-appelkal-och-champinjoner",
      "stekt-lax-med-pecannotspanering"
     ]
    },
    {
     "lunch": [
-     "tunnbroedsrulle_tonfisk",
+     "makaronigratang-med-tonfisk",
      "pasta-med-kyckling-och-soltorkade-tomater"
     ],
     "middag": [
-     "kycklingfile-och-gronsaker-i-foliepaket",
-     "tacopaj"
+     "kyckling-i-sotsur-sas-med-ananas",
+     "smakrika-kottbullar-med-gronkalsrisotto"
     ]
    },
    {
@@ -214,7 +214,7 @@
     ],
     "middag": [
      "laxpytt-med-aggula",
-     "stekt-kyckling-med-rostad-sotpotatis-och-tzatziki"
+     "stekt-kyckling-med-ljummen-potatis-och-purjolokssallad"
     ]
    },
    {
@@ -230,7 +230,7 @@
    {
     "lunch": [
      "ris-och-linsfylld-zucchini",
-     "kycklingfarssas-med-pasta"
+     "karibisk-kycklinggryta"
     ],
     "middag": [
      "asiatisk-glasnudelsallad-med-marinerad-flaskytterfile",

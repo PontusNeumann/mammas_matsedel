@@ -45,6 +45,7 @@ export function bygg(r,rv,egen){
  const fel=x=>({fel:x});
  const galla=!egen;
  const p=portioner(r.yield);if(!p)return fel('portioner');
+ if(galla&&(p<3||p>4))return fel('portioner');
  const min=minuter(r.time);if(galla&&min&&min>75)return fel('tid');
  const titel=rensaTitel(r.name);
  if(galla&&NEJ.test(titel+' '+r.ing?.join(' ')))return fel('uteslutet');
@@ -69,4 +70,4 @@ export function bygg(r,rv,egen){
  const s=sort(ids);
  const prot=['lax','roktlax','torsk','rakor','tonfisk','kycklingfile','kycklinglar','kycklingfars','flaskfile','kotlett','karre','flaskfars','skinka','notfars','lovbiff','ryggbiff','grytbit'].reduce((a,k)=>a+(sum[k]||0),0);
  if(galla&&s!='vego'&&(prot<50||prot>260))return fel('protein '+prot);
- return{namn:titel,url:r.url,kalla:r.site,min,sort:s,kcal,ing:sum}}
+ return{namn:titel,url:r.url,kalla:r.site,port:p,min,sort:s,kcal,ing:sum}}

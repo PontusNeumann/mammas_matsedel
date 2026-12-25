@@ -11,7 +11,7 @@ const idag=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).
 const visaDatum=(s,o)=>new Date(P.tid(s)).toLocaleDateString('sv-SE',{timeZone:'UTC',...o});
 const veckonr=s=>{const t=P.tid(s)+3*P.DAG,ar=new Date(t).getUTCFullYear();return 1+Math.floor((t-Date.UTC(ar,0,1))/(7*P.DAG))};
 const KALLA={koket:'Köket',tasteline:'Tasteline',recepten:'Recepten.se'};
-const HYLLA=[['gront','Frukt och grönt'],['kott','Kött och fågel'],['fisk','Fisk'],['mejeri','Mejeri och ägg'],['brod','Bröd'],['skafferi','Skafferi'],['fryst','Fryst'],['bas','Kolla hemma först']];
+const HYLLA=[['gront','Frukt och grönt'],['brod','Bröd'],['kott','Kött och fågel'],['fisk','Fisk'],['mejeri','Mejeri och ägg'],['torr','Pasta, ris och gryn'],['konserv','Konserver'],['sas','Såser och smaksättare'],['notter','Nötter och torkat'],['fryst','Fryst'],['bas','Kolla hemma först']];
 
 /* Inloggning */
 async function hash(namn,losen){
@@ -42,18 +42,19 @@ const satt=(datum,mal,v)=>{const a=las('val',{});a[datum]={...a[datum],[mal]:v};
 // Rätten som gäller för en måltid, eller null. Rester räknas en gång till, så att inköpen räcker till dubbel sats.
 function galler(ds,i,mal){const v=valt(ds[i].datum,mal);if(v<0)return null;if(v==2)return i&&mal=='lunch'?galler(ds,i-1,'middag')||R[ds[i].lunch[0]]:R[ds[i].lunch[0]];return R[ds[i][mal][v]]}
 const rester=(ds,i)=>i>0&&!!ds[i]&&valt(ds[i].datum,'lunch')==2&&!!galler(ds,i-1,'middag');
-const portioner=()=>las('portioner',2);
+const portioner=()=>las('personer',4);
 
 const topp=(rubrik,mer='')=>{const d=dagar();return`<div class="topp"><h1>${rubrik}<small>Vecka ${veckonr(d[0].datum)}, ${visaDatum(d[0].datum,{day:'numeric',month:'long'})} till ${visaDatum(d[6].datum,{day:'numeric',month:'long'})}</small></h1>${mer}<div><button class="pil" data-v="-1" aria-label="Förra veckan" ${vecka?'':'disabled'}>‹</button> <button class="pil" data-v="1" aria-label="Nästa vecka" ${vecka<3?'':'disabled'}>›</button></div></div>`};
 
 function ratt(d,mal,i,dubbel){const r=R[d[mal][i]],w=valt(d.datum,mal),v=w==i||(w==2&&i==0);
-  return`<div class="ratt${v?' vald':''}"><button class="valj" aria-pressed="${v}" data-d="${d.datum}" data-m="${mal}" data-i="${i}">${esc(r.namn)}<span>${r.kcal} kcal${r.min?`, ${r.min} min`:''}</span></button><button class="lank" data-r="${esc(r.id)}"${dubbel&&v?' data-x="2"':''} aria-label="Visa ${esc(r.namn)}">Visa rätten</button></div>`}
+  return`<div class="ratt${v?' vald':''}"><button class="valj" aria-pressed="${v}" data-d="${d.datum}" data-m="${mal}" data-i="${i}">${esc(r.namn)}<span>${r.kcal} kcal per person${r.min?`<br>${r.min} min`:''}</span></button><button class="lank" data-r="${esc(r.id)}"${dubbel&&v?' data-x="2"':''} aria-label="Visa ${esc(r.namn)}">Visa rätten</button></div>`}
 function matsedel(){
   const ds=dagar();
+  const till=`<a class="stor till" href="#inkop">Inköpslista vecka ${veckonr(ds[0].datum)}</a>`;
   return topp('Matsedel')+ds.map((d,i)=>{
     const k=['lunch','middag'].reduce((a,m)=>a+(galler(ds,i,m)?.kcal||0),0),dubbel=rester(ds,i+1);
-    return`<section class="dag${d.datum==idag()?' idag':''}"><h2>${visaDatum(d.datum,{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())}<span>${heltal(k)} kcal</span></h2>${[['lunch','Lunch'],['middag','Middag']].map(([m,t])=>{const o=valt(d.datum,m)<0,lunch=m=='lunch',re=lunch&&rester(ds,i),igar=i&&galler(ds,i-1,'middag'),kn=(attr,text)=>`<button class="lank" data-d="${d.datum}" data-m="${m}" ${attr}>${text}</button>`;
-      return`<div class="mal${o?' over':''}"><div>${t}<span>${o?kn('data-i="0"','Ta med igen'):re?kn('data-i="0"','Laga nytt'):`${lunch&&igar?kn('data-i="2"','Rester'):''}${kn('data-byt="1"','Byt')}${kn('data-i="-1"','Hoppa över')}`}</span></div>${re?`<div class="rest">${esc(igar.namn)}<span>Rester från middagen, ${igar.kcal} kcal</span></div>`:`<div class="val" role="group" aria-label="${t}">${ratt(d,m,0,!lunch&&dubbel)}${ratt(d,m,1,!lunch&&dubbel)}</div>${!lunch&&dubbel?'<p class="dubbel">Laga dubbelt, det räcker till lunch i morgon.</p>':''}`}</div>`}).join('')}</section>`}).join('')}
+    return`<section class="dag${d.datum==idag()?' idag':''}"><h2>${visaDatum(d.datum,{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())}<span>${heltal(k)} kcal per person</span></h2>${[['lunch','Lunch'],['middag','Middag']].map(([m,t])=>{const o=valt(d.datum,m)<0,lunch=m=='lunch',re=lunch&&rester(ds,i),igar=i&&galler(ds,i-1,'middag'),kn=(attr,text)=>`<button class="lank" data-d="${d.datum}" data-m="${m}" ${attr}>${text}</button>`;
+      return`<div class="mal${o?' over':''}"><div>${t}<span>${o?kn('data-i="0"','Ta med igen'):re?kn('data-i="0"','Laga nytt'):`${lunch&&igar?kn('data-i="2"','Rester'):''}${kn('data-byt="1"','Byt')}${kn('data-i="-1"','Hoppa över')}`}</span></div>${re?`<div class="rest">${esc(igar.namn)}<span>Rester från middagen, ${igar.kcal} kcal per person</span></div>`:`<div class="val" role="group" aria-label="${t}">${ratt(d,m,0,!lunch&&dubbel)}${ratt(d,m,1,!lunch&&dubbel)}</div>${!lunch&&dubbel?'<p class="dubbel">Laga dubbelt, det räcker till lunch i morgon.</p>':''}`}</div>`}).join('')}</section>`}).join('')+till}
 
 /* Inköp */
 const ORT=['persilja','basilika','dill','koriander','mynta','timjan','rosmarin','graslok'];
@@ -74,7 +75,7 @@ function inkop(){
   const l=lista(),nyckel=dagar()[0].datum,klar=las('klar',{})[nyckel]||[],kop=l.filter(x=>x.v.hylla!='bas');
   const sum=kop.reduce((a,x)=>a+x.kr,0),kvar=kop.filter(x=>!klar.includes(x.v.id)).reduce((a,x)=>a+x.kr,0);
   const datum=ravaror.map(v=>v.ica||'').sort().pop();
-  return topp('Inköp',`<div class="antal"><button class="pil" data-p="-1" aria-label="Färre portioner" ${portioner()>1?'':'disabled'}>−</button><b>${portioner()} ${portioner()>1?'personer':'person'}</b><button class="pil" data-p="1" aria-label="Fler portioner" ${portioner()<8?'':'disabled'}>+</button></div>`)+
+  return topp('Inköp',`<div class="antal"><button class="pil" data-p="-1" aria-label="Färre personer" ${portioner()>1?'':'disabled'}>−</button><b>${portioner()} ${portioner()>1?'personer':'person'}</b><button class="pil" data-p="1" aria-label="Fler personer" ${portioner()<8?'':'disabled'}>+</button></div>`)+
   `<div class="summa"><strong>ca ${heltal(sum)} kr</strong><span>${kvar<sum?`${heltal(kvar)} kr kvar att handla`:'ICA Maxi Nacka'}</span></div><button class="lank" id="kopiera">Kopiera listan</button>`+
   HYLLA.map(([h,t])=>{const x=l.filter(y=>y.v.hylla==h);return x.length?`<section class="grupp"><h2>${t}</h2><ul>${x.map(({v,g,n,kr})=>{const k=klar.includes(v.id);
     return`<li class="vara${k?' klar':''}"><input type="checkbox" id="v-${v.id}" data-k="${v.id}" ${k?'checked':''}><label for="v-${v.id}">${esc(v.namn)}<small>${handla(v,g,n)}</small></label><span></span>${redigera==v.id?`<input class="pris" id="prisfalt" inputmode="decimal" aria-label="Pris för ${esc(v.namn)}, per förpackning" value="${pris(v)}">`:`<button class="pris" data-pris="${v.id}" aria-label="Ändra pris på ${esc(v.namn)}">${osaker(v)?'ca ':''}${heltal(kr)} kr</button>`}</li>`}).join('')}</ul></section>`:''}).join('')+
@@ -117,8 +118,8 @@ function logga(namn,kcal,m){const l=las('logg',[]);l.push({id:Date.now().toStrin
 /* Rätt */
 function oppna(id,x=1){const r=R[id],p=portioner()*x,d=$('#ruta');
   const rader=Object.entries(r.ing).filter(([i])=>V[i]&&V[i].hylla!='ingen').map(([i,g])=>({v:V[i],g,k:g*V[i].kcal/100})).sort((a,b)=>b.k-a.k);
-  d.innerHTML=`<button class="stang" aria-label="Stäng">×</button><h2 id="rutnamn">${esc(r.namn)}</h2><p>${r.kcal} kcal per portion${r.min?`, ${r.min} min`:''}</p>
-  <table><thead><tr><th>${x>1?`${p} portioner, med rester`:`För ${p} ${p>1?'personer':'person'}`}</th><th></th><th>kcal/port</th></tr></thead><tbody>${rader.map(x=>`<tr><td>${esc(x.v.namn)}</td><td>${mangd(x.v,x.g*p)}</td><td>${heltal(x.k)}</td></tr>`).join('')}</tbody></table>
+  d.innerHTML=`<button class="stang" aria-label="Stäng">×</button><h2 id="rutnamn">${esc(r.namn)}</h2><p>${r.kcal} kcal per person${r.min?`, ${r.min} min`:''}</p>
+  <table><thead><tr><th>${x>1?`${p} portioner, med rester`:`För ${p} ${p>1?'personer':'person'}`}</th><th></th><th>kcal per person</th></tr></thead><tbody>${rader.map(x=>`<tr><td>${esc(x.v.namn)}</td><td>${mangd(x.v,x.g*p)}</td><td>${heltal(x.k)}</td></tr>`).join('')}</tbody></table>
   ${r.gor?`<p class="gor">${esc(r.gor)}</p>`:''}<div class="knappar">${/^https?:/.test(r.url)?`<a class="stor" href="${esc(r.url)}" target="_blank" rel="noopener">Recept hos ${esc(KALLA[r.kalla]||new URL(r.url).hostname.replace('www.',''))}</a>`:''}<button class="lank" id="at">Lägg till i Kalorier</button></div>`;
   $('#at',d).onclick=e=>{logga(r.namn,r.kcal,'1 port');e.target.textContent='Tillagd';e.target.disabled=true;if(sida()=='kalorier')rita()};
   $('.stang',d).onclick=()=>d.close();d.showModal();d.scrollTop=0}
@@ -137,7 +138,7 @@ $('#vy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(a.byt){byt(a.d,a.m);return om(b)}
   if(a.logg){const r=R[a.logg];logga(r.namn,r.kcal,'1 port');return rita()}
   if(a.v){vecka+=+a.v;return om(b)}
-  if(a.p){spara('portioner',Math.min(8,Math.max(1,portioner()+ +a.p)));return om(b)}
+  if(a.p){spara('personer',Math.min(8,Math.max(1,portioner()+ +a.p)));return om(b)}
   if(a.m){satt(a.d,a.m,+a.i);return om(b)}
   if(a.pris){redigera=a.pris;return rita()}
   if(a.bort){spara('logg',las('logg',[]).filter(x=>x.id!=a.bort));return rita()}

@@ -100,3 +100,5 @@ a.stor{display:inline-flex;align-items:center;text-decoration:none}
 .dubbel{font-size:15px;margin-top:8px}
 .snabb{display:block;text-align:left;line-height:1.3}
 .snabb+.summa{margin-top:24px}
+.till{justify-content:center;width:100%;margin-bottom:26px}
+.dag+.till{margin:8px 0 0}

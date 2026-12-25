@@ -11,7 +11,7 @@ Sidan hamnar på https://pontusneumann.github.io/mammas_matsedel/. Med gratiskon
 
 ## Hur det rullar
 
-`.github/workflows/matplan.yml` körs varje torsdag. Varannan vecka, när nästa period saknar plan, hämtar den nya recept från Köket, Tasteline och Recepten.se, räknar kalorier, planerar och publicerar. Bara namn, länk och ingredienser sparas.
+`.github/workflows/matplan.yml` körs varje torsdag. Varannan vecka, när nästa period saknar plan, hämtar den nya recept från Köket, Tasteline och Recepten.se, räknar kalorier per person, planerar och publicerar. Bara recept för 3–4 personer tas med, och bara namn, länk och ingredienser sparas.
 
 ## Egna recept
 
