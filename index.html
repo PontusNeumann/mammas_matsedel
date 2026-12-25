@@ -2,18 +2,22 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mammas matsedel</title>
-<meta name="claude:search" content="Swedish meal planner for two weeks of lunches and dinners with two choices per meal, calories per ingredient, recipe links, a weekly shopping list with estimated cost at ICA Maxi Nacka and a running calorie calculator. White page with a blue and red woven kitchen towel pattern. Also called matsedel, veckomeny or inköpslista.">
-<meta name="theme-color" content="#23408f">
+<meta name="claude:search" content="Swedish meal planner for two weeks of lunches and dinners with two choices per meal, calories per ingredient, recipe links, a weekly shopping list with estimated cost at ICA Maxi Nacka and a running calorie calculator. A recipe tab with search. Light page with black and white kitchen photographs and butcher-stripe cards. Also called matsedel, veckomeny or inköpslista.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Matsedel">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="ikon.svg">
 <link rel="apple-touch-icon" href="ikon.png">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
 <main id="login" hidden>
+  <img class="kock" src="bilder/login.webp" alt="" width="900" height="1335">
   <form id="loginform">
     <h1>Mammas matsedel</h1>
     <label for="namn">Användarnamn</label>
@@ -28,11 +32,13 @@
 <div id="app" hidden>
   <header>
     <nav aria-label="Sidor">
-      <a href="#matsedel">Matsedel</a>
-      <a href="#inkop">Inköp</a>
-      <a href="#kalorier">Kalorier</a>
+      <a href="#matsedel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Matsedel</a>
+      <a href="#recept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Recept</a>
+      <a href="#inkop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-2 11H6zM8 9l3-6M16 9l-3-6"/></svg>Inköp</a>
+      <a href="#kalorier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Kalorier</a>
     </nav>
   </header>
+  <div id="banner"><div></div></div>
   <main id="vy"></main>
   <footer><button id="ut" class="lank">Logga ut</button></footer>
 </div>

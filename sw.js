@@ -1,5 +1,5 @@
 // Hämtar nytt när det finns nät, annars senast sparade version, så att inköpslistan fungerar i butiken.
-const LAGER='matsedel',FILER=['./','index.html','stil.css','app.js','planera.js','data/data.js','ikon.svg','ikon.png','manifest.json'];
+const LAGER='matsedel',FILER=['./','index.html','stil.css','app.js','planera.js','data/data.js','ikon.svg','ikon.png','manifest.json','bilder/login.webp','bilder/matsedel.webp','bilder/recept.webp','bilder/inkop.webp','bilder/kalorier.webp'];
 addEventListener('install',e=>e.waitUntil(caches.open(LAGER).then(c=>c.addAll(FILER)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{if(e.request.method!='GET')return;

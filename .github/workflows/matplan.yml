@@ -43,7 +43,7 @@ jobs:
       - name: Samla sidan
         run: |
           mkdir _site
-          cp -r index.html planera.js app.js stil.css ikon.svg ikon.png manifest.json sw.js data _site/
+          cp -r index.html planera.js app.js stil.css ikon.svg ikon.png manifest.json sw.js data bilder _site/
       - if: steps.finns.outputs.ja
         uses: actions/upload-pages-artifact@v5
       - id: pages

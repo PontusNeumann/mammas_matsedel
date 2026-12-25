@@ -1,1 +1,1 @@
-{"name":"Mammas matsedel","short_name":"Matsedel","lang":"sv","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#23408f","icons":[{"src":"ikon.png","sizes":"180x180","type":"image/png"},{"src":"ikon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name": "Mammas matsedel", "short_name": "Matsedel", "lang": "sv", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{"src": "ikon.png", "sizes": "180x180", "type": "image/png"}, {"src": "ikon.svg", "sizes": "any", "type": "image/svg+xml"}]}

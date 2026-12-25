@@ -8,7 +8,7 @@ export function egna(){const ut=[],mapp=new URL('recept-egna/',rot);
   const falt=n=>(t.match(new RegExp('^'+n+':[ \\t]*(.+)$','im'))||[])[1]?.trim();
   const ing=(t.split(/^ingredienser:?\s*$/im)[1]||'').split(/^gör så här:?\s*$/im)[0].split('\n').map(s=>s.replace(/^[-*•]\s*/,'').trim()).filter(Boolean);
   const gor=(t.split(/^gör så här:?\s*$/im)[1]||'').trim();
-  const b=bygg({name:falt('namn')||f.slice(0,-4),yield:falt('portioner')||'4',time:falt('minuter')?`PT${falt('minuter')}M`:null,ing,url:falt('länk')||'',site:'egen'},rv,true);
+  const b=bygg({name:falt('namn')||f.slice(0,-4),yield:falt('portioner')||'4',time:falt('minuter')?`PT${falt('minuter')}M`:null,ing,kcal:falt('kcal'),url:falt('länk')||'',site:'egen'},rv,true);
   if(b.fel){console.warn(`recept-egna/${f}: ${b.fel}`);if(process.env.GITHUB_ACTIONS)console.log(`::warning file=recept-egna/${f}::${b.fel}`);continue}
   const s=falt('sort')?.toLowerCase();ut.push({id:'egen-'+f.slice(0,-4).toLowerCase().replace(/\s+/g,'-'),...b,...(s?{sort:s}:{}),egen:1,...(gor?{gor}:{})})}
  return ut}

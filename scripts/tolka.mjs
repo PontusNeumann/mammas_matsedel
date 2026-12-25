@@ -5,7 +5,7 @@ export const kompilera=ravaror=>ravaror.map(r=>({...r,re:new RegExp(`(?<!${W})(?
 const FRAC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
 const UNIT={kg:['g',1000],g:['g',1],gram:['g',1],hg:['g',100],l:['dl',10],liter:['dl',10],dl:['dl',1],cl:['dl',.1],ml:['dl',.01],msk:['dl',.15],matsked:['dl',.15],matskedar:['dl',.15],tsk:['dl',.05],tesked:['dl',.05],teskedar:['dl',.05],krm:['dl',.01],nypa:['dl',.01],nypor:['dl',.01],
  förp:['fp',1],förpackning:['fp',1],förpackningar:['fp',1],paket:['fp',1],pkt:['fp',1],burk:['fp',1],burkar:['fp',1],påse:['fp',1],påsar:['fp',1],kruka:['fp',.6],krukor:['fp',.6],ask:['fp',1],askar:['fp',1],knippe:['g',20],knippa:['g',20],knippor:['g',20],kvist:['g',2],kvistar:['g',2],näve:['g',15],nävar:['g',15],cm:['g',6],klyfta:['st',1],klyftor:['st',1],st:['st',1],stycken:['st',1],stora:['st',1.2],stor:['st',1.2],små:['st',.7],liten:['st',.7],huvud:['hv',1],huvuden:['hv',1],skiva:['g',30],skivor:['g',30],port:['port',1],portion:['port',1],portioner:['port',1]};
-const PORTG={ris:70,pasta:85,potatis:200,brod:50,nudlar:65,bulgur:60,couscous:60,quinoa:60,sallad:40,tortilla:80,pitabrod:60,farskpotatis:200,ost:10,parmesan:8,cremefraiche:20,yoghurt:25,avokado:35,tomat:40,gurka:30,lime:15,citron:15,smor:5,olivolja:4,rapsolja:4,broccoli:80,morot:40};
+const PORTG={ris:70,gnocchi:125,pasta:85,potatis:200,brod:50,nudlar:65,bulgur:60,couscous:60,quinoa:60,sallad:40,tortilla:80,pitabrod:60,farskpotatis:200,ost:10,parmesan:8,cremefraiche:20,yoghurt:25,avokado:35,tomat:40,gurka:30,lime:15,citron:15,smor:5,olivolja:4,rapsolja:4,broccoli:80,morot:40};
 export function tal(s){s=s.replace(/(\d)\s*([½¼¾⅓⅔⅛])/g,(m,a,b)=>+a+FRAC[b]).replace(/[½¼¾⅓⅔⅛]/g,m=>FRAC[m]);
  let m=s.match(/^(\d+)\s+(\d+)\/(\d+)/);if(m)return[+m[1]+m[2]/m[3],s.slice(m[0].length)];
  m=s.match(/^(\d+)\/(\d+)/);if(m)return[m[1]/m[2],s.slice(m[0].length)];
@@ -37,8 +37,8 @@ export function minuter(t){const m=String(t??'').match(/PT(?:(\d+)H)?(?:(\d+)M)?
 export function rensaTitel(s){return String(s).replace(/&amp;/g,'&').replace(/&#\d+;/g,"'").replace(/\s*[|].*$/,'').trim()}
 // Vad för sorts rätt är det?
 export function sort(ids){const h=(...x)=>x.some(i=>ids.has(i));
- if(h('lax','roktlax','torsk','rakor','tonfisk'))return'fisk';if(h('kycklingfile','kycklinglar','kycklingfars'))return'kyckling';
- if(h('flaskfile','kotlett','karre','flaskfars','skinka','bacon'))return'fläsk';if(h('notfars','lovbiff','ryggbiff','grytbit'))return'nöt';return'vego'}
+ if(h('lax','roktlax','torsk','rakor','tonfisk','spatta','tonfiskfile','musslor'))return'fisk';if(h('kycklingfile','kycklinglar','kycklingfars'))return'kyckling';
+ if(h('flaskfile','kotlett','karre','flaskfars','skinka','pulledpork','korv'))return'fläsk';if(h('notfars','lovbiff','ryggbiff','grytbit','lammfars','viltfars','hjortskav','kottbullar','bresaola'))return'nöt';if(h('bacon'))return'fläsk';return'vego'}
 const NEJ=/korv|chorizo|salami|salsiccia|isterband|vildsvin|lamm|älg|ren(skav|stek)|anka|vilt|kalv(?!fond)|hjort|falukorv|prinskorv|'nduja|kaviar|hummer|krabb|mussl|bläckfisk|ostron(?!s)|lever/i;
 // egen=true: familjens egna recept, där gallras inget bort
 export function bygg(r,rv,egen){
@@ -65,9 +65,11 @@ export function bygg(r,rv,egen){
  if((sum.bacon||0)>30||(sum.socker||0)>15||(sum.smor||0)>25)return fel('tungt');
  if(ids.size<5)return fel('för få');
  }
- const kcal=Math.round(Object.entries(sum).reduce((a,[k,g])=>a+g*by[k].kcal/100,0));
+ const kcal=egen&&r.kcal?+r.kcal:Math.round(Object.entries(sum).reduce((a,[k,g])=>a+g*by[k].kcal/100,0));
  if(galla&&(kcal<280||kcal>850))return fel('kcal '+kcal);
  const s=sort(ids);
  const prot=['lax','roktlax','torsk','rakor','tonfisk','kycklingfile','kycklinglar','kycklingfars','flaskfile','kotlett','karre','flaskfars','skinka','notfars','lovbiff','ryggbiff','grytbit'].reduce((a,k)=>a+(sum[k]||0),0);
  if(galla&&s!='vego'&&(prot<50||prot>260))return fel('protein '+prot);
- return{namn:titel,url:r.url,kalla:r.site,port:p,min,sort:s,kcal,ing:sum}}
+ // Korv och mycket grädde: finns under Recept men väljs inte till matsedeln
+ const tung=(sum.korv||0)>20||(sum.gradde||0)>25||(sum.matgradde||0)>65;
+ return{...(tung?{tung:1}:{}),namn:titel,url:r.url,kalla:r.site,port:p,min,sort:s,kcal,ing:sum}}

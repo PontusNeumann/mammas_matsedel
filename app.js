@@ -44,17 +44,30 @@ function galler(ds,i,mal){const v=valt(ds[i].datum,mal);if(v<0)return null;if(v=
 const rester=(ds,i)=>i>0&&!!ds[i]&&valt(ds[i].datum,'lunch')==2&&!!galler(ds,i-1,'middag');
 const portioner=()=>las('personer',4);
 
-const topp=(rubrik,mer='')=>{const d=dagar();return`<div class="topp"><h1>${rubrik}<small>Vecka ${veckonr(d[0].datum)}, ${visaDatum(d[0].datum,{day:'numeric',month:'long'})} till ${visaDatum(d[6].datum,{day:'numeric',month:'long'})}</small></h1>${mer}<div><button class="pil" data-v="-1" aria-label="Förra veckan" ${vecka?'':'disabled'}>‹</button> <button class="pil" data-v="1" aria-label="Nästa vecka" ${vecka<3?'':'disabled'}>›</button></div></div>`};
+// Rubriken ligger på bilden överst, resten av sidan ritas under
+let banner='';
+const rubrik=(t,under='',mer='')=>{banner=`<h1>${t}${under?`<small>${under}</small>`:''}</h1>${mer}`};
+const topp=(t,mer='')=>{const d=dagar();rubrik(t,`Vecka ${veckonr(d[0].datum)}, ${visaDatum(d[0].datum,{day:'numeric',month:'short'}).replace('.','')} till ${visaDatum(d[6].datum,{day:'numeric',month:'short'}).replace('.','')}`,`<div class="pilar"><button class="pil" data-v="-1" aria-label="Förra veckan" ${vecka?'':'disabled'}>‹</button><button class="pil" data-v="1" aria-label="Nästa vecka" ${vecka<3?'':'disabled'}>›</button></div>`);return mer};
 
 function ratt(d,mal,i,dubbel){const r=R[d[mal][i]],w=valt(d.datum,mal),v=w==i||(w==2&&i==0);
   return`<div class="ratt${v?' vald':''}"><button class="valj" aria-pressed="${v}" data-d="${d.datum}" data-m="${mal}" data-i="${i}">${esc(r.namn)}<span>${r.kcal} kcal per person${r.min?`<br>${r.min} min`:''}</span></button><button class="lank" data-r="${esc(r.id)}"${dubbel&&v?' data-x="2"':''} aria-label="Visa ${esc(r.namn)}">Visa rätten</button></div>`}
 function matsedel(){
   const ds=dagar();
   const till=`<a class="stor till" href="#inkop">Inköpslista vecka ${veckonr(ds[0].datum)}</a>`;
-  return topp('Matsedel')+ds.map((d,i)=>{
+  const start=ds[0].datum,angra=forraVecka?.start==start;
+  return topp('Matsedel')+`<div class="verktyg"><button class="lank" id="ny">Ny matsedel</button>${angra?'<button class="lank" id="nyangra">Ångra</button>':''}</div>`+(nyFraga?`<div class="fraga"><p>Byter alla rätter den här veckan.</p><button class="stor" data-ny="0.3">Blanda alla recept</button>${recept.some(r=>r.egen)?'<button class="stor" data-ny="9">Mest våra recept</button>':''}<button class="lank" id="nynej">Behåll</button></div>`:'')+ds.map((d,i)=>{
     const k=['lunch','middag'].reduce((a,m)=>a+(galler(ds,i,m)?.kcal||0),0),dubbel=rester(ds,i+1);
     return`<section class="dag${d.datum==idag()?' idag':''}"><h2>${visaDatum(d.datum,{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())}<span>${heltal(k)} kcal per person</span></h2>${[['lunch','Lunch'],['middag','Middag']].map(([m,t])=>{const o=valt(d.datum,m)<0,lunch=m=='lunch',re=lunch&&rester(ds,i),igar=i&&galler(ds,i-1,'middag'),kn=(attr,text)=>`<button class="lank" data-d="${d.datum}" data-m="${m}" ${attr}>${text}</button>`;
       return`<div class="mal${o?' over':''}"><div>${t}<span>${o?kn('data-i="0"','Ta med igen'):re?kn('data-i="0"','Laga nytt'):`${lunch&&igar?kn('data-i="2"','Rester'):''}${kn('data-byt="1"','Byt')}${kn('data-i="-1"','Hoppa över')}`}</span></div>${re?`<div class="rest">${esc(igar.namn)}<span>Rester från middagen, ${igar.kcal} kcal per person</span></div>`:`<div class="val" role="group" aria-label="${t}">${ratt(d,m,0,!lunch&&dubbel)}${ratt(d,m,1,!lunch&&dubbel)}</div>${!lunch&&dubbel?'<p class="dubbel">Laga dubbelt, det räcker till lunch i morgon.</p>':''}`}</div>`}).join('')}</section>`}).join('')+till}
+
+/* Ny matsedel för veckan som visas: rätterna sparas som byten, och kan ångras */
+let nyFraga=false,forraVecka=null;
+function nyVecka(egen){const ds=dagar(),b=las('byt',{}),v=las('val',{}),andra=allaDagar.map(bytt).filter(d=>!ds.some(x=>x.datum==d.datum));
+  forraVecka={start:ds[0].datum,byt:JSON.stringify(b),val:JSON.stringify(v)};
+  const nu=[...andra,...ds].flatMap(d=>[...d.lunch,...d.middag]);
+  const p=P.planera(P.nummer(ds[0].datum),recept,ravaror,nu,{egen,fro:1+Math.floor(Math.random()*1e6)});
+  ds.forEach((d,i)=>{b[d.datum]={lunch:p.dagar[i].lunch,middag:p.dagar[i].middag};delete v[d.datum]});
+  spara('byt',b);spara('val',v);nyFraga=false}
 
 /* Inköp */
 const ORT=['persilja','basilika','dill','koriander','mynta','timjan','rosmarin','graslok'];
@@ -95,8 +108,7 @@ function byt(datum,mal){const d=dagar().find(x=>x.datum==datum),visas=new Set(al
     if(!l.length)return id;const r=l[Math.floor(Math.random()*l.length)];visas.add(r.id);return r.id});
   a[datum]={...a[datum],[mal]:nya};spara('byt',a);spara('sedda',[...sedda,...d[mal]].slice(-60));satt(datum,mal,0)}
 function kalorier(){const log=las('logg',[]),g={};log.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));const s=log.reduce((a,x)=>a+x.kcal,0),n=Object.keys(g).length;
-  return`<div class="topp"><h1>Kalorier</h1></div>
-  <form class="rakna" id="rakna"><label class="bred" for="vad">Vad<input id="vad" list="mat" autocomplete="off" required></label><datalist id="mat">${Object.values(HITTA).map(m=>`<option value="${esc(m.namn)}">`).join('')}</datalist>
+  rubrik('Kalorier');return`  <form class="rakna" id="rakna"><label class="bred" for="vad">Vad<input id="vad" type="search" enterkeyhint="done" autocomplete="off" autocorrect="off" required></label><div id="forslag" class="bred"></div>
   <label for="hur"><span id="hurnamn">Mängd</span><input id="hur" inputmode="decimal" autocomplete="off" value="100"></label><label class="enh" for="enhet" style="grid-column:2/4">Enhet<select id="enhet"><option value="g">gram</option><option value="st">st</option><option value="dl">dl</option><option value="kcal">kcal</option></select></label>
   <output class="ut" id="svar">0 kcal</output><button class="stor">Lägg till</button></form>
   ${idagsRatter().map(([t,r])=>`<button class="lank snabb" data-logg="${esc(r.id)}">Lägg till ${t}: ${esc(r.namn)}, ${r.kcal} kcal</button>`).join('')}
@@ -111,8 +123,10 @@ function rakna(){const m=HITTA[$('#vad').value.trim().toLowerCase()],e=$('#enhet
 function nyttVal(){const m=HITTA[$('#vad').value.trim().toLowerCase()],e=$('#enhet'),st=e.querySelector('[value=st]');
   st.textContent=m?.portion?'portion':'st';
   if(m?.portion){e.value='st';$('#hur').value='1'}else if(m&&e.value=='kcal'){e.value='g';$('#hur').value='100'}
-  svar()}
-const svar=()=>{const r=rakna(),v=$('#vad').value.trim();$('#svar').textContent=r?`${heltal(r.kcal)} kcal`:v&&!HITTA[v.toLowerCase()]?'Okänd, välj kcal':'0 kcal'};
+  forslag(m);svar()}
+function forslag(m){const q=$('#vad').value.trim().toLowerCase(),l=q&&!m?Object.keys(HITTA).filter(n=>n.includes(q)).sort((a,b)=>!a.startsWith(q)-!b.startsWith(q)||a.length-b.length).slice(0,5):[];
+  $('#forslag').innerHTML=l.map(n=>`<button type="button" data-vad="${esc(HITTA[n].namn)}">${esc(HITTA[n].namn)}</button>`).join('')}
+const svar=()=>{const r=rakna(),v=$('#vad').value.trim();$('#svar').textContent=r?`${heltal(r.kcal)} kcal`:v&&!HITTA[v.toLowerCase()]&&!$('#forslag').innerHTML?'Okänd, välj kcal':'0 kcal'};
 function logga(namn,kcal,m){const l=las('logg',[]);l.push({id:Date.now().toString(36)+l.length,d:idag(),namn,kcal:Math.round(kcal),m});spara('logg',l);rensad=null}
 
 /* Rätt */
@@ -120,24 +134,40 @@ function oppna(id,x=1){const r=R[id],p=portioner()*x,d=$('#ruta');
   const rader=Object.entries(r.ing).filter(([i])=>V[i]&&V[i].hylla!='ingen').map(([i,g])=>({v:V[i],g,k:g*V[i].kcal/100})).sort((a,b)=>b.k-a.k);
   d.innerHTML=`<button class="stang" aria-label="Stäng">×</button><h2 id="rutnamn">${esc(r.namn)}</h2><p>${r.kcal} kcal per person${r.min?`, ${r.min} min`:''}</p>
   <table><thead><tr><th>${x>1?`${p} portioner, med rester`:`För ${p} ${p>1?'personer':'person'}`}</th><th></th><th>kcal per person</th></tr></thead><tbody>${rader.map(x=>`<tr><td>${esc(x.v.namn)}</td><td>${mangd(x.v,x.g*p)}</td><td>${heltal(x.k)}</td></tr>`).join('')}</tbody></table>
-  ${r.gor?`<p class="gor">${esc(r.gor)}</p>`:''}<div class="knappar">${/^https?:/.test(r.url)?`<a class="stor" href="${esc(r.url)}" target="_blank" rel="noopener">Recept hos ${esc(KALLA[r.kalla]||new URL(r.url).hostname.replace('www.',''))}</a>`:''}<button class="lank" id="at">Lägg till i Kalorier</button></div>`;
+  ${r.gor?`<h3>Gör så här</h3><p class="gor">${esc(r.gor)}</p>`:''}<div class="knappar">${/^https?:/.test(r.url)?`<a class="stor" href="${esc(r.url)}" target="_blank" rel="noopener">Recept hos ${esc(KALLA[r.kalla]||new URL(r.url).hostname.replace('www.',''))}</a>`:''}<button class="lank" id="at">Lägg till i Kalorier</button></div>
+  <form class="lagg"><label for="nar">Lägg på matsedeln<select id="nar">${allaDagar.filter(d=>d.datum>=idag()).flatMap(d=>[['lunch','lunch'],['middag','middag']].map(([m,t])=>`<option value="${d.datum} ${m}">${visaDatum(d.datum,{weekday:'short',day:'numeric',month:'short'})}, ${t}</option>`)).join('')}</select></label><button class="stor">Lägg in</button></form>`;
+  $('.lagg',d).onsubmit=e=>{e.preventDefault();const[datum,m]=$('#nar',d).value.split(' '),dag=bytt(allaDagar.find(x=>x.datum==datum)),a=las('byt',{}),v=valt(datum,m),kvar=dag[m].filter(i=>i!=id);
+    a[datum]={...a[datum],[m]:[id,v==1&&kvar.length>1?kvar[1]:kvar[0]]};spara('byt',a);satt(datum,m,0);const k=$('.lagg button',d);k.textContent='Inlagd';k.disabled=true;$('#nar',d).onchange=()=>{k.textContent='Lägg in';k.disabled=false};rita()};
   $('#at',d).onclick=e=>{logga(r.namn,r.kcal,'1 port');e.target.textContent='Tillagd';e.target.disabled=true;if(sida()=='kalorier')rita()};
   $('.stang',d).onclick=()=>d.close();d.showModal();d.scrollTop=0}
 $('#ruta').addEventListener('click',e=>{if(e.target.id=='ruta')e.target.close()});
 
+/* Recept */
+const SORT=[['','Alla'],...(recept.some(r=>r.egen)?[['egna','Våra recept']]:[]),['vego','Vego'],['fisk','Fisk'],['kyckling','Kyckling'],['fläsk','Fläsk'],['nöt','Nöt och vilt']];
+let sok='',visaSort='';
+const receptrader=()=>{const q=sok.trim().toLowerCase(),l=recept.filter(r=>(!visaSort||(visaSort=='egna'?r.egen:r.sort==visaSort))&&(!q||r.namn.toLowerCase().includes(q)||Object.keys(r.ing).some(i=>V[i]?.namn.toLowerCase().includes(q)))).sort((a,b)=>(b.egen||0)-(a.egen||0)||a.namn.localeCompare(b.namn,'sv'));
+  return l.length?l.map(r=>`<li><button data-r="${esc(r.id)}"><b>${esc(r.namn)}</b><span>${r.egen?'Vårt recept, ':''}${r.kcal} kcal per person${r.min?`, ${r.min} min`:''}</span></button></li>`).join(''):'<li class="not">Inga recept hittades. Prova ett annat ord.</li>'};
+const receptsida=()=>{rubrik('Recept',`${recept.length} rätter`);return`<input id="sok" type="search" enterkeyhint="search" autocomplete="off" placeholder="Sök rätt eller råvara" aria-label="Sök recept" value="${esc(sok)}"><div class="chips" role="group" aria-label="Visa">${SORT.map(([s,t])=>`<button data-sort="${s}" aria-pressed="${s==visaSort}">${t}</button>`).join('')}</div><ul id="receptlista">${receptrader()}</ul>`};
+
 /* Sidor */
-const sida=()=>({'#inkop':'inkop','#kalorier':'kalorier'})[location.hash]||'matsedel';
-function rita(){const s=sida();$('#vy').innerHTML={matsedel,inkop,kalorier}[s]();
+const sida=()=>({'#inkop':'inkop','#kalorier':'kalorier','#recept':'recept'})[location.hash]||'matsedel';
+function rita(){const s=sida();$('#vy').innerHTML={matsedel,inkop,kalorier,recept:receptsida}[s]();$('#banner').dataset.sida=s;$('#banner div').innerHTML=banner;
   document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+s?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const f=$('#prisfalt');if(f){f.focus();f.select()}}
-addEventListener('hashchange',()=>{if(inne()){redigera=null;fraga=false;rita();scrollTo(0,0)}});
+addEventListener('hashchange',()=>{if(inne()){redigera=null;fraga=false;nyFraga=false;rita();scrollTo(0,0)}});
 // rita om och behåll fokus på samma knapp
-const om=el=>{const q=['d','m','i','byt','k','v','p'].filter(k=>k in el.dataset).map(k=>`[data-${k}="${el.dataset[k]}"]`).join('');rita();if(q)$('#vy '+q)?.focus({preventScroll:true})};
-$('#vy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;
+const om=el=>{const q=['d','m','i','byt','k','v','p'].filter(k=>k in el.dataset).map(k=>`[data-${k}="${el.dataset[k]}"]`).join('');rita();if(q)$('#app '+q)?.focus({preventScroll:true})};
+$('#app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;
   if(a.r)return oppna(a.r,+a.x||1);
+  if(b.id=='ny'){nyFraga=!nyFraga;return rita()}
+  if(b.id=='nynej'){nyFraga=false;return rita()}
+  if(b.id=='nyangra'){spara('byt',JSON.parse(forraVecka.byt));spara('val',JSON.parse(forraVecka.val));forraVecka=null;return rita()}
+  if(a.ny){nyVecka(+a.ny);return rita()}
+  if('sort'in a){visaSort=a.sort;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#receptlista').innerHTML=receptrader();return}
+  if(a.vad){$('#vad').value=a.vad;nyttVal();$('#hur').focus();$('#hur').select();return}
   if(a.byt){byt(a.d,a.m);return om(b)}
   if(a.logg){const r=R[a.logg];logga(r.namn,r.kcal,'1 port');return rita()}
-  if(a.v){vecka+=+a.v;return om(b)}
+  if(a.v){vecka+=+a.v;nyFraga=false;return om(b)}
   if(a.p){spara('personer',Math.min(8,Math.max(1,portioner()+ +a.p)));return om(b)}
   if(a.m){satt(a.d,a.m,+a.i);return om(b)}
   if(a.pris){redigera=a.pris;return rita()}
@@ -155,7 +185,7 @@ $('#vy').addEventListener('change',e=>{const t=e.target;
   if(t.id=='enhet')svar()});
 $('#vy').addEventListener('focusout',e=>{if(e.target.id=='prisfalt')setTimeout(()=>{if(redigera){redigera=null;rita()}},120)});
 $('#vy').addEventListener('keydown',e=>{if(e.target.id=='prisfalt'&&e.key=='Enter')e.target.blur()});
-$('#vy').addEventListener('input',e=>{if(e.target.id=='vad')nyttVal();if(e.target.id=='hur')svar()});
+$('#vy').addEventListener('input',e=>{if(e.target.id=='vad')nyttVal();if(e.target.id=='sok'){sok=e.target.value;$('#receptlista').innerHTML=receptrader()}if(e.target.id=='hur')svar()});
 $('#vy').addEventListener('submit',e=>{e.preventDefault();const r=rakna(),v=$('#vad').value.trim();if(!r||!r.kcal){svar();return}
   logga(r.m?.namn||v,r.kcal,r.text);rita();$('#vad').focus()});
 visa();

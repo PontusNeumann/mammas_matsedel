@@ -12,10 +12,10 @@ const MIDDAG=[['fisk','vego'],['kyckling','fläsk'],['nöt','fisk'],['vego','kyc
 const latt=r=>/soppa|sallad|wok|rulle|wrap|macka|nudel|nudlar|pasta|zucchini|omelett|taco/i.test(r.namn);
 const BAS=['pasta','lasagne','gnocchi','ris','arborio','potatis','sotpotatis','nudlar','bulgur','couscous','quinoa','tortilla','kikartor','svartabonor','rodalinser'];
 const grund=r=>BAS.filter(b=>(r.ing[b]||0)>=30);
-const passar=(r,mal)=>mal=='lunch'?r.kcal<=620&&(!r.min||r.min<=40):r.kcal>=400&&!/rulle|macka/i.test(r.namn);
+const passar=(r,mal)=>!r.tung&&(mal=='lunch'?r.kcal<=620&&(!r.min||r.min<=40):r.kcal>=400&&!/rulle|macka/i.test(r.namn));
 const sommar=r=>/grill|sommar/i.test(r.namn);
-function planera(n,recept,ravaror,nyligen){
-  const rnd=slump(n*7919+17),bas=new Set(ravaror.filter(x=>x.hylla=='bas'||x.hylla=='ingen').map(x=>x.id));
+function planera(n,recept,ravaror,nyligen,{egen=.3,fro=0}={}){
+  const rnd=slump(n*7919+17+fro),bas=new Set(ravaror.filter(x=>x.hylla=='bas'||x.hylla=='ingen').map(x=>x.id));
   const anvand=new Set(),forra=new Set(nyligen||[]),dagar=[];
   let korg=new Set(),dagens={};
   const manad=new Date(tid(start(n))).getUTCMonth(),vinter=manad>9||manad<3;
@@ -23,9 +23,9 @@ function planera(n,recept,ravaror,nyligen){
     const ok=r=>r.sort==sort&&!anvand.has(r.id)&&passar(r,mal);
     let k=recept.filter(r=>ok(r)&&!forra.has(r.id));
     if(k.length<2)k=recept.filter(ok);
-    if(!k.length)k=recept.filter(r=>r.sort==sort&&r.id!=annan);
+    if(!k.length)k=recept.filter(r=>r.sort==sort&&!r.tung&&r.id!=annan);
     // föredra egna recept, lätta luncher och varor som redan finns i korgen, undvik samma bas två gånger på en dag
-    const poang=r=>{const f=Object.keys(r.ing).filter(i=>!bas.has(i));return f.filter(i=>korg.has(i)).length/f.length+(r.egen?.6:0)+(mal=='lunch'&&latt(r)?.5:0)-grund(r).reduce((a,b)=>a+(dagens[b]||0),0)*.7-(vinter&&sommar(r)?.6:0)+rnd()*.9};
+    const poang=r=>{const f=Object.keys(r.ing).filter(i=>!bas.has(i));return f.filter(i=>korg.has(i)).length/f.length+(r.egen?egen:0)+(mal=='lunch'&&latt(r)?.5:0)-grund(r).reduce((a,b)=>a+(dagens[b]||0),0)*.7-(vinter&&sommar(r)?.6:0)+rnd()*.9};
     const b=k.map(r=>[poang(r),r]).sort((a,b)=>b[0]-a[0])[0][1];
     anvand.add(b.id);for(const x of grund(b))dagens[x]=(dagens[x]||0)+1;return b};
   for(let d=0;d<14;d++){

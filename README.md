@@ -15,7 +15,7 @@ Sidan hamnar på https://pontusneumann.github.io/mammas_matsedel/. Med gratiskon
 
 ## Egna recept
 
-Kopiera `recept-egna/_mall.txt`, byt namn på filen och fyll i. Filer som börjar med `_` hoppas över. Egna recept prioriteras när nya perioder planeras. `Sort:` (vego, fisk, kyckling, fläsk, nöt) kan anges om gissningen blir fel.
+Kopiera `recept-egna/_mall.txt`, byt namn på filen och fyll i. Filer som börjar med `_` hoppas över. Recepten syns under fliken Recept och blandas med de hämtade när matsedeln planeras. `Kcal:` är per person, utan den räknas det ut. `Sort:` (vego, fisk, kyckling, fläsk, nöt) kan anges om gissningen blir fel. Rätter med korv eller mycket grädde finns under Recept men väljs inte automatiskt.
 
 ## Priser och kalorier
 
