@@ -161,3 +161,8 @@ dialog .tips{background:#f4f4f2;color:var(--ink);padding:12px 14px;margin:0 0 20
 summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
 details{margin-bottom:16px}
 dialog p+h3{margin-top:18px}
+/* Vinrött för rubriker, linjer och vald flik */
+:root{--vin:#7a1230}
+#login h1,.dag>h2,.grupp h2,.summa strong,dialog h2,dialog h3,.kortlista .rub,.steg li::marker{color:var(--vin)}
+.dag,.grupp h2,#login form,dialog .lagg{border-color:var(--vin)}
+nav a[aria-current]{background:var(--rand),var(--vin)}
