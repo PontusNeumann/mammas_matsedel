@@ -150,3 +150,14 @@ dialog{background:#fff}dialog h3{margin:0 0 6px;font-size:18px}dialog input,dial
 .grupp ul{background:#fff;box-shadow:0 2px 10px #0000001a;padding:0 12px}
 .grupp li:last-child{border-bottom:0}
 .vara input.pris{background:#f4f4f2}
+dialog .kortlista{margin:0 0 22px;padding:0}
+.kortlista li{padding:3px 0;line-height:1.35}
+.kortlista .rub{font-weight:600;padding-top:12px}
+.kortlista .ny{padding-top:12px}
+.steg{margin:0 0 20px;padding-left:24px}
+.steg li{padding:0 0 11px 4px}
+.steg li::marker{font-weight:600}
+dialog .tips{background:#f4f4f2;color:var(--ink);padding:12px 14px;margin:0 0 20px}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
+details{margin-bottom:16px}
+dialog p+h3{margin-top:18px}

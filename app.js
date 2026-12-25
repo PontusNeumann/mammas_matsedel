@@ -14,17 +14,24 @@ const KALLA={koket:'Köket',tasteline:'Tasteline',recepten:'Recepten.se'};
 const HYLLA=[['gront','Frukt och grönt'],['brod','Bröd'],['kott','Kött och fågel'],['fisk','Fisk'],['mejeri','Mejeri och ägg'],['torr','Pasta, ris och gryn'],['konserv','Konserver'],['sas','Såser och smaksättare'],['notter','Nötter och torkat'],['fryst','Fryst'],['bas','Kolla hemma först']];
 
 /* Inloggning */
-async function hash(namn,losen){
+// Korten är krypterade i data/kort.js och låses upp med samma inloggning
+async function hash(namn,losen,salt=LAS.salt){
   const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(namn.trim().toLowerCase()+':'+losen.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']);
-  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:250000,salt:Uint8Array.from(LAS.salt.match(/../g),x=>parseInt(x,16))},k,256);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:250000,salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16))},k,256);
   return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const inne=()=>las('inne','')===LAS.hash;
+const inne=()=>las('inne','')===LAS.hash&&(!window.KORT||!!las('nyckel',''));
+let kort={};
+const hex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16)),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt());
+async function lasUpp(){if(!window.KORT||!inne())return;
+  try{const k=await crypto.subtle.importKey('raw',hex(las('nyckel','')),'AES-GCM',false,['decrypt']);
+    kort=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:hex(KORT.iv)},k,b64(KORT.data))))}
+  catch{spara('nyckel','');visa()}}
 function visa(){$('#login').hidden=inne();$('#app').hidden=!inne();if(inne())rita()}
 $('#loginform').addEventListener('submit',async e=>{e.preventDefault();$('#fel').textContent='';
   const h=await hash($('#namn').value,$('#losen').value);
-  if(h===LAS.hash){spara('inne',h);$('#losen').value='';visa();scrollTo(0,0)}else $('#fel').textContent='Fel användarnamn eller lösenord.'});
+  if(h===LAS.hash){if(window.KORT)spara('nyckel',await hash($('#namn').value,$('#losen').value,KORT.salt));spara('inne',h);await lasUpp();$('#losen').value='';visa();scrollTo(0,0)}else $('#fel').textContent='Fel användarnamn eller lösenord.'});
 $('#visa').addEventListener('change',e=>$('#losen').type=e.target.checked?'text':'password');
-$('#ut').addEventListener('click',()=>{spara('inne','');visa()});
+$('#ut').addEventListener('click',()=>{spara('inne','');spara('nyckel','');kort={};visa()});
 
 /* Planer: de sparade från GitHub, annars räknas en fram här */
 function plan(n){const s=P.start(n);let p=planer.find(p=>p.start==s)||las('plan.'+s,null);
@@ -130,11 +137,13 @@ const svar=()=>{const r=rakna(),v=$('#vad').value.trim();$('#svar').textContent=
 function logga(namn,kcal,m){const l=las('logg',[]);l.push({id:Date.now().toString(36)+l.length,d:idag(),namn,kcal:Math.round(kcal),m});spara('logg',l);rensad=null}
 
 /* Rätt */
+// Receptkortet ordagrant. '#' är en rubrik, '-' börjar en ny grupp
+const kortet=k=>`<h3>Ingredienser för 4 personer</h3><ul class="kortlista">${k.ing.map(x=>x[0]=='#'?`<li class="rub">${esc(x.slice(1))}</li>`:x[0]=='-'?`<li class="ny">${esc(x.slice(1))}</li>`:`<li>${esc(x)}</li>`).join('')}</ul><h3>Gör så här</h3><ol class="steg">${k.gor.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${k.tips?`<p class="tips"><b>Tips</b> ${esc(k.tips)}</p>`:''}`;
 function oppna(id,x=1){const r=R[id],p=portioner()*x,d=$('#ruta');
   const rader=Object.entries(r.ing).filter(([i])=>V[i]&&V[i].hylla!='ingen').map(([i,g])=>({v:V[i],g,k:g*V[i].kcal/100})).sort((a,b)=>b.k-a.k);
+  const k=kort[id],tabell=`<table><thead><tr><th>${x>1?`${p} portioner, med rester`:`För ${p} ${p>1?'personer':'person'}`}</th><th></th><th>kcal per person</th></tr></thead><tbody>${rader.map(x=>`<tr><td>${esc(x.v.namn)}</td><td>${mangd(x.v,x.g*p)}</td><td>${heltal(x.k)}</td></tr>`).join('')}</tbody></table>`;
   d.innerHTML=`<button class="stang" aria-label="Stäng">×</button><h2 id="rutnamn">${esc(r.namn)}</h2><p>${r.kcal} kcal per person${r.min?`, ${r.min} min`:''}</p>
-  <table><thead><tr><th>${x>1?`${p} portioner, med rester`:`För ${p} ${p>1?'personer':'person'}`}</th><th></th><th>kcal per person</th></tr></thead><tbody>${rader.map(x=>`<tr><td>${esc(x.v.namn)}</td><td>${mangd(x.v,x.g*p)}</td><td>${heltal(x.k)}</td></tr>`).join('')}</tbody></table>
-  ${r.gor?`<h3>Gör så här</h3><p class="gor">${esc(r.gor)}</p>`:''}<div class="knappar">${/^https?:/.test(r.url)?`<a class="stor" href="${esc(r.url)}" target="_blank" rel="noopener">Recept hos ${esc(KALLA[r.kalla]||new URL(r.url).hostname.replace('www.',''))}</a>`:''}<button class="lank" id="at">Lägg till i Kalorier</button></div>
+  ${k?kortet(k)+`<details${p!=4?' open':''}><summary>Mängder och kalorier</summary>${tabell}</details>`:tabell+(r.gor?`<h3>Gör så här</h3><p class="gor">${esc(r.gor)}</p>`:'')}<div class="knappar">${/^https?:/.test(r.url)?`<a class="stor" href="${esc(r.url)}" target="_blank" rel="noopener">Recept hos ${esc(KALLA[r.kalla]||new URL(r.url).hostname.replace('www.',''))}</a>`:''}<button class="lank" id="at">Lägg till i Kalorier</button></div>
   <form class="lagg"><label for="nar">Lägg på matsedeln<select id="nar">${allaDagar.filter(d=>d.datum>=idag()).flatMap(d=>[['lunch','lunch'],['middag','middag']].map(([m,t])=>`<option value="${d.datum} ${m}">${visaDatum(d.datum,{weekday:'short',day:'numeric',month:'short'})}, ${t}</option>`)).join('')}</select></label><button class="stor">Lägg in</button></form>`;
   $('.lagg',d).onsubmit=e=>{e.preventDefault();const[datum,m]=$('#nar',d).value.split(' '),dag=bytt(allaDagar.find(x=>x.datum==datum)),a=las('byt',{}),v=valt(datum,m),kvar=dag[m].filter(i=>i!=id);
     a[datum]={...a[datum],[m]:[id,v==1&&kvar.length>1?kvar[1]:kvar[0]]};spara('byt',a);satt(datum,m,0);const k=$('.lagg button',d);k.textContent='Inlagd';k.disabled=true;$('#nar',d).onchange=()=>{k.textContent='Lägg in';k.disabled=false};rita()};
@@ -188,6 +197,6 @@ $('#vy').addEventListener('keydown',e=>{if(e.target.id=='prisfalt'&&e.key=='Ente
 $('#vy').addEventListener('input',e=>{if(e.target.id=='vad')nyttVal();if(e.target.id=='sok'){sok=e.target.value;$('#receptlista').innerHTML=receptrader()}if(e.target.id=='hur')svar()});
 $('#vy').addEventListener('submit',e=>{e.preventDefault();const r=rakna(),v=$('#vad').value.trim();if(!r||!r.kcal){svar();return}
   logga(r.m?.namn||v,r.kcal,r.text);rita();$('#vad').focus()});
-visa();
+visa();lasUpp();
 if('serviceWorker'in navigator&&location.hostname.endsWith('.github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
